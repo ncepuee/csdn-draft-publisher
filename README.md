@@ -71,6 +71,10 @@ The plugin ships a small Python bridge script (`csdn_bridge.py`, also embedded i
 
 If port `8765` is already served by a manually started bridge, the plugin reuses it and will not stop it when the toggle goes off.
 
+If the port is in use by another app or reserved by the operating system, set
+**Bridge URL** to an unused local port (for example, `http://127.0.0.1:8766`)
+and enable the bridge again.
+
 ## Recommended frontmatter
 
 ```yaml
