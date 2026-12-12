@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import errno
 import json
 import os
 import re
@@ -36,6 +37,7 @@ def _default_app_data_dir() -> Path:
 HOST = "127.0.0.1"
 PORT = 8765
 BRIDGE_API_VERSION = "0.8.0"
+PORT_UNAVAILABLE_EXIT_CODE = 3
 EDITOR_URL = "https://editor.csdn.net/md/"
 MANAGE_URL = "https://mp.csdn.net/mp_blog/manage/article"
 LOGIN_URL = "https://passport.csdn.net/login?code=applets"
@@ -1719,7 +1721,14 @@ def main() -> None:
     parser.add_argument("--host", default=HOST)
     parser.add_argument("--port", type=int, default=PORT)
     args = parser.parse_args()
-    server = ThreadingHTTPServer((args.host, args.port), BridgeHandler)
+    try:
+        server = ThreadingHTTPServer((args.host, args.port), BridgeHandler)
+    except OSError as error:
+        # Windows can report WSAEACCES for a port held by an exclusive listener.
+        if error.errno == errno.EADDRINUSE or getattr(error, "winerror", None) in (10013, 10048):
+            print(f"Cannot listen on {args.host}:{args.port}: {error}", file=sys.stderr)
+            raise SystemExit(PORT_UNAVAILABLE_EXIT_CODE)
+        raise
     print(f"CSDN draft bridge listening at http://{args.host}:{args.port}")
     print(f"Playwright profile: {PROFILE_DIR}")
     try:

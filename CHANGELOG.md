@@ -9,6 +9,11 @@ by the Obsidian community directory.
 
 ## [Unreleased]
 
+### Fixed
+
+- Report a busy or reserved local bridge port immediately during startup, and
+  show Python's error output when the bridge exits before it is ready.
+
 ## [0.9.0] - 2026-11-26
 
 ### Added
